@@ -23,3 +23,4 @@ Vocabulary: `GLOSSARY.md`. Map: `docs/wayfinder/blog/map.md`. Definition of done
 ## Acceptance
 
 - Unit tests cover validation limits, state transitions, error mapping, and the fixtures.
+- `core` has no `aws-*` dependency: `cargo tree -p core` lists no `aws-sdk-*` or `aws-config` crate.
