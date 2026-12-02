@@ -1,6 +1,6 @@
 # Blog: public web app
 
-Needs merged first: "Blog: repo foundation"
+Needs merged first: "Blog: repo foundation", "Blog: core domain crate"
 
 ## Goal
 

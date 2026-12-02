@@ -9,6 +9,7 @@ Create the monorepo skeleton so every later story has a working `make ci`.
 ## In scope
 
 - Directories `web/`, `api/` (Cargo workspace with crates `core`, `store`, `public`, `admin`), `infra/`. Each holds a minimal hello project that builds and tests.
+- Directory `contract/`, created empty so the path exists before story 03 writes `contract/fixtures/*.json` into it.
 - Root `pnpm-workspace.yaml`, `package.json` with `packageManager`, `.nvmrc`, `rust-toolchain.toml`, Biome config.
 - `Makefile` with `.PHONY`, `help`, and the targets from the layout ticket. `synth`, `deploy`, `destroy`, `secret`, `smoke` may be stubs that print a clear message.
 - Real `ci` target. Remove the `fixed.txt` condition.
