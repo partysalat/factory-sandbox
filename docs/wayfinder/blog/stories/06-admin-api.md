@@ -8,10 +8,10 @@ Add the write endpoints behind the admin token.
 
 ## In scope
 
-- `api/admin`: all admin routes from the API contract. Bearer token check, constant-time compare. The token is read from SSM at cold start, cached per environment, and keyed by `TOKEN_VERSION` (see ticket 02).
+- `api/admin`: all admin routes from the API contract. Bearer token check, constant-time compare. The token is read from SSM on every admin request and never cached (see ticket 02).
 - Generic `401`. Publish needs a non-empty title and body. Body limit 100 KB.
 - Infra: `admin` Lambda with read-write table access and `ssm:GetParameter` plus KMS decrypt. Routes wired in the HTTP API.
-- `make secret` generates a token, stores it as a new version of an SSM `SecureString`, deploys the admin Lambda with that version as env var `TOKEN_VERSION`, and prints the token once. Run it again to rotate. A later `make deploy` reads the current parameter version itself, never from the caller's shell, so it cannot drop or change `TOKEN_VERSION`.
+- `make secret` generates a token, stores it as a new version of an SSM `SecureString`, and prints the token once. It deploys nothing. Run it again to rotate; the admin Lambda uses the new value on its next request.
 
 ## Decisions (read these files)
 
@@ -29,6 +29,6 @@ Vocabulary: `GLOSSARY.md`. Map: `docs/wayfinder/blog/map.md`. Definition of done
 
 ## Verify after merge (by the user)
 
-Run `make secret` (it deploys the admin Lambda), then create, publish, and delete a post with `curl` and the token.
+Run `make deploy` (it deploys the admin Lambda), run `make secret`, then create, publish, and delete a post with `curl` and the token.
 
-Rotation check: with the current token `$OLD`, `curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $OLD" <api-url>/api/admin/posts` returns `200`. Run `make secret` and note the new token `$NEW`. The same `curl` with `$NEW` returns `200`. Repeat the `curl` with `$OLD` every minute for up to 15 minutes; it must return `401` within that window. A `200` from `$OLD` before then is expected while a warm environment that cached the old token is still running, because ticket 02 sets no bound on that time. If `$OLD` still returns `200` after 15 minutes, the check fails and the rotation is not proven.
+Rotation check: with the current token `$OLD`, `curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $OLD" <api-url>/api/admin/posts` returns `200`. Run `make secret` and note the new token `$NEW`. The same `curl` with `$NEW` returns `200`. The `curl` with `$OLD` must return `401` on the first call after `make secret` returns. If it returns `200`, the rotation is not proven.
