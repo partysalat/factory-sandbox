@@ -14,7 +14,8 @@ Decide where the secret lives, how the admin UI stores and sends it, and what th
 
 - Credential: one random token (32 random bytes, base64). The admin UI sends `Authorization: Bearer <token>`. The Lambda compares in constant time.
 - Storage: SSM `SecureString`, created by hand, not by CDK. A `make secret` target generates and stores the token and prints it once. CDK references the parameter name and grants the write Lambda `ssm:GetParameter` plus KMS decrypt.
-- Read pattern: read once per cold start and cache in memory. Rotation = update the parameter, then redeploy.
+- Read pattern: the Lambda reads the parameter on every admin request. It does not cache the token. `make secret` writes the new value as a new parameter version, and the next admin request reads it. The cost is one SSM `GetParameter` per admin request, which is fine for one author.
+- Old token after rotation: the old token gets `401` on the first admin request after `make secret` returns, because no copy of it is kept anywhere. Rotation needs no deploy.
 - Admin UI: paste the token on a login screen. Keep it in `sessionStorage`. Never put it in the bundle. Any `401` clears it and shows the login screen.
 - Failure: all admin routes return `401` with a generic body. No custom rate limiting. API Gateway default throttle only.
 - Boundary: public routes return published posts only. A draft by slug returns `404`, same as a missing post. The check lives in the Lambda.
