@@ -8,7 +8,7 @@ Implement `PostRepository` on DynamoDB.
 
 ## In scope
 
-- DynamoDB implementation in `api/core` (or a separate crate): conditional create (`409` on clash), update, publish and unpublish with sparse GSI attributes, delete, list published, list all.
+- DynamoDB implementation of `PostRepository` in the `api/store` crate (not `api/core`): conditional create (`409` on clash), update, publish and unpublish with sparse GSI attributes, delete, list published, list all.
 - `#[ignore]` integration tests on DynamoDB Local. `make api-test-integration` starts it with `podman`, runs `cargo test -- --ignored`, and stops it.
 
 ## Decisions (read these files)
